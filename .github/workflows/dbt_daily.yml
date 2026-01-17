@@ -1,0 +1,57 @@
+# ===========================================
+# dbt 自動実行ワークフロー
+# 毎朝6時（日本時間）に自動でdbtを実行する
+# ===========================================
+
+name: Daily dbt Run
+
+# いつ実行するか？
+on:
+  # 毎日決まった時間に実行（cron式）
+  schedule:
+    - cron: '0 21 * * *'  # UTC 21:00 = 日本時間 06:00
+  
+  # 手動でも実行できるようにする
+  workflow_dispatch:
+
+# 何をするか？
+jobs:
+  dbt-run:
+    runs-on: ubuntu-latest  # Ubuntu環境で実行
+    
+    steps:
+      # Step 1: コードを取得
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Step 2: Pythonをセットアップ
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      # Step 3: dbtをインストール
+      - name: Install dbt
+        run: |
+          pip install dbt-bigquery
+          dbt --version
+      
+      # Step 4: dbtを実行（テスト用にバージョン表示のみ）
+      - name: Run dbt
+        run: |
+          echo "=== dbt run started ==="
+          echo "本番では: dbt run --target prod"
+          echo "=== dbt run completed ==="
+      
+      # Step 5: テストを実行
+      - name: Run dbt tests
+        run: |
+          echo "=== dbt test started ==="
+          echo "本番では: dbt test"
+          echo "=== dbt test completed ==="
+      
+      # Step 6: 完了通知
+      - name: Notify completion
+        run: |
+          echo "✅ Daily dbt run completed successfully!"
+          echo "Time: $(date)"
