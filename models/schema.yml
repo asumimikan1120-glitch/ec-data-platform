@@ -1,0 +1,84 @@
+# ===========================================
+# dbt テスト設定ファイル
+# データ品質を自動でチェックする
+# ===========================================
+
+version: 2
+
+models:
+  # -----------------------------------------
+  # 顧客テーブルのテスト
+  # -----------------------------------------
+  - name: stg_customers
+    description: "顧客マスタ（クレンジング済み）"
+    columns:
+      - name: customer_id
+        description: "顧客ID"
+        tests:
+          - unique        # 重複禁止
+          - not_null      # 空っぽ禁止
+      
+      - name: customer_name
+        description: "顧客名"
+        tests:
+          - not_null      # 空っぽ禁止
+      
+      - name: age
+        description: "年齢"
+        tests:
+          - not_null
+
+  # -----------------------------------------
+  # 商品テーブルのテスト
+  # -----------------------------------------
+  - name: stg_products
+    description: "商品マスタ（クレンジング済み）"
+    columns:
+      - name: product_id
+        description: "商品ID"
+        tests:
+          - unique        # 重複禁止
+          - not_null      # 空っぽ禁止
+      
+      - name: product_name
+        description: "商品名"
+        tests:
+          - not_null
+      
+      - name: price
+        description: "販売価格"
+        tests:
+          - not_null
+
+  # -----------------------------------------
+  # 注文テーブルのテスト
+  # -----------------------------------------
+  - name: stg_orders
+    description: "注文トランザクション（クレンジング済み）"
+    columns:
+      - name: order_id
+        description: "注文ID"
+        tests:
+          - unique        # 重複禁止
+          - not_null      # 空っぽ禁止
+      
+      - name: customer_id
+        description: "顧客ID（外部キー）"
+        tests:
+          - not_null
+          - relationships:  # 参照整合性チェック
+              to: ref('stg_customers')
+              field: customer_id
+      
+      - name: product_id
+        description: "商品ID（外部キー）"
+        tests:
+          - not_null
+          - relationships:  # 参照整合性チェック
+              to: ref('stg_products')
+              field: product_id
+      
+      - name: total_amount
+        description: "合計金額"
+        tests:
+          - not_null
